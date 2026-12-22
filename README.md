@@ -18,7 +18,7 @@ npm install
 npm run dev
 ```
 
-It needs Node 22.12 or newer. `npm run build` writes a static site to `dist`, which any static host can serve.
+It needs Node 22.12 or newer. `npm run build` writes a static site to `dist`, which any static host can serve. Here that is Cloudflare Workers, set up in `wrangler.jsonc`: every push to `main` is built with `npm run build` and put online with `npx wrangler deploy`.
 
 ## Using it
 

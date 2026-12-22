@@ -1,0 +1,7 @@
+{
+  // Has to match the name of the Worker in the Cloudflare dashboard.
+  "name": "fall-trail",
+  "compatibility_date": "2026-12-22",
+  // The page is static, so there is no Worker code, only the files Vite builds.
+  "assets": { "directory": "./dist" }
+}
