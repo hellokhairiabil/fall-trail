@@ -1,12 +1,12 @@
 {
-  "name": "falltrail",
+  "name": "fall-trail",
   "version": "0.0.0",
   "private": true,
   "description": "Take one service down and see which flows fall with it",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/hellokhairiabil/falltrail.git"
+    "url": "git+https://github.com/hellokhairiabil/fall-trail.git"
   },
   "type": "module",
   "engines": {
