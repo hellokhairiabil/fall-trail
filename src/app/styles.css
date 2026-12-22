@@ -1,0 +1,513 @@
+@layer theme, base, xyflow, components, utilities;
+
+@import 'tailwindcss';
+@import '@fontsource/b612/latin-400.css';
+@import '@fontsource/b612/latin-700.css';
+@import '@xyflow/react/dist/base.css';
+
+/*
+ * Control rooms were painted pale green because people had to look at them for whole shifts, and a healthy board stayed
+ * dark. Same idea here: the panel is calm, services are engraved plates, and colour only appears when something is wrong.
+ * B612 was drawn for cockpit displays, so it stays readable at the size of a plate.
+ */
+@theme {
+  --font-sans: 'B612', ui-sans-serif, system-ui, sans-serif;
+  --breakpoint-*: initial;
+  --breakpoint-desk: 60rem;
+
+  --color-panel: #e3ece6;
+  --color-board: #c6d8ce;
+  --color-seam: #bacdc3;
+  --color-plate: #fcfdfa;
+  --color-ink: #13261e;
+  --color-soft: #42594e;
+  --color-rule: #a9bfb3;
+  --color-wire: #8fa79b;
+
+  --color-down: #b3261e;
+  --color-failing: #ffdcbd;
+  --color-failing-ink: #8a3a00;
+  --color-failing-wire: #c2570c;
+  --color-backlog: #ffe99c;
+  --color-backlog-ink: #665000;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    background: var(--color-panel);
+    color: var(--color-ink);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body:has(dialog[open]) {
+    overflow: hidden;
+  }
+
+  :focus-visible {
+    outline: 2.5px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* ---- controls ---------------------------------------------------------------------------------------- */
+
+  .button,
+  .button-danger,
+  .button-quiet {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.25rem 1.125rem;
+    border: 1.5px solid var(--color-ink);
+    border-radius: 3px;
+    font-weight: 700;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: transform 120ms;
+  }
+  .button {
+    background: var(--color-ink);
+    color: var(--color-plate);
+  }
+  .button-danger {
+    border-color: var(--color-down);
+    background: var(--color-down);
+    color: #fff;
+  }
+  .button-quiet {
+    min-height: 2.25rem;
+    padding-inline: 0.75rem;
+    font-size: 0.875rem;
+  }
+  .button:active,
+  .button-danger:active,
+  .button-quiet:active {
+    transform: translateY(1px);
+  }
+  .button:disabled {
+    border-color: var(--color-rule);
+    background: none;
+    color: var(--color-soft);
+    cursor: not-allowed;
+  }
+
+  .icon-button {
+    display: grid;
+    width: 2rem;
+    height: 2.25rem;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: 3px;
+    color: var(--color-soft);
+    cursor: pointer;
+  }
+  .icon-button:hover {
+    background: var(--color-board);
+    color: var(--color-ink);
+  }
+  .icon-button:disabled {
+    opacity: 0.35;
+    background: none;
+    cursor: default;
+  }
+
+  .field {
+    height: 2.25rem;
+    padding: 0 0.5rem;
+    border: 1.5px solid transparent;
+    border-bottom-color: var(--color-rule);
+    border-radius: 3px 3px 0 0;
+    text-overflow: ellipsis;
+  }
+  .field:hover {
+    border-bottom-color: var(--color-ink);
+  }
+  .field:focus {
+    border-color: var(--color-ink);
+    background: var(--color-plate);
+    outline: none;
+  }
+  .field::placeholder {
+    color: var(--color-soft);
+    opacity: 0.75;
+  }
+
+  /* Fingers need more room, and iOS zooms into anything smaller than 16px. */
+  @media (pointer: coarse) {
+    .field {
+      height: 2.75rem;
+      font-size: 1rem;
+    }
+    .button-quiet {
+      min-height: 2.75rem;
+    }
+    .icon-button {
+      width: 2.5rem;
+      height: 2.75rem;
+    }
+  }
+
+  /* A rocker: up is on, down is off. */
+  .breaker {
+    position: relative;
+    width: 1.875rem;
+    height: 3rem;
+    flex-shrink: 0;
+    margin-top: 0.25rem;
+    border: 1.5px solid var(--color-ink);
+    border-radius: 3px;
+    background: var(--color-plate);
+    cursor: pointer;
+  }
+  .breaker::after {
+    position: absolute;
+    inset: 0.1875rem 0.1875rem auto;
+    height: 1.125rem;
+    border-radius: 1.5px;
+    background: var(--color-ink);
+    content: '';
+    transition: transform 160ms cubic-bezier(0.3, 0, 0.2, 1.4);
+  }
+  .breaker[aria-checked='false'] {
+    border-color: var(--color-down);
+    background: var(--color-down);
+  }
+  .breaker[aria-checked='false']::after {
+    background: #fff;
+    transform: translateY(1.3125rem);
+  }
+
+  .flow-tab {
+    display: flex;
+    /* Room for the status words, so the map does not move when they appear. */
+    min-height: 3.125rem;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0.25rem 0.625rem;
+    border: 1.5px solid var(--color-rule);
+    border-radius: 3px;
+    line-height: 1.25;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .flow-tab:has(:checked) {
+    border-color: var(--color-ink);
+    background: var(--color-plate);
+    box-shadow: inset 0 -3px 0 var(--color-ink);
+  }
+  .flow-tab:has(:focus-visible) {
+    outline: 2.5px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+  .flow-tab[data-status='broken'] > :last-child,
+  .flow-tab[data-status='blocked'] > :last-child {
+    color: var(--color-down);
+  }
+  .flow-tab[data-status='delayed'] > :last-child {
+    color: var(--color-backlog-ink);
+  }
+  .flow-tab[data-status='incomplete'] > :last-child {
+    color: var(--color-failing-ink);
+  }
+
+  /* ---- the board --------------------------------------------------------------------------------------- */
+
+  /* Mimic boards are built from small square tiles. */
+  .board {
+    border-block: 1px solid var(--color-rule);
+    background:
+      linear-gradient(var(--color-seam) 1px, transparent 1px) 0 0 / 32px 32px,
+      linear-gradient(90deg, var(--color-seam) 1px, transparent 1px) 0 0 / 32px 32px,
+      var(--color-board);
+  }
+  .board .react-flow {
+    --xy-attribution-background-color: transparent;
+  }
+  .board .react-flow__handle {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .board .react-flow__node {
+    cursor: default;
+  }
+
+  .plate,
+  .hit-line {
+    --fall: calc(var(--order) * 130ms);
+  }
+  .plate {
+    position: relative;
+    display: flex;
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.1875rem;
+    padding: 0 0.75rem;
+    border: 1.5px solid var(--color-ink);
+    border-radius: 3px;
+    background: var(--color-plate);
+    /* The engraved inner edge of the plate. */
+    box-shadow:
+      inset 0 0 0 2.5px var(--color-plate),
+      inset 0 0 0 3.5px rgb(19 38 30 / 0.16);
+    color: var(--color-ink);
+    line-height: 1.2;
+    text-align: left;
+    /* React Flow switches pointer events off on nodes that cannot be dragged or selected. */
+    pointer-events: auto;
+    cursor: pointer;
+    transition:
+      background-color 140ms var(--fall),
+      border-color 140ms var(--fall),
+      box-shadow 140ms var(--fall),
+      color 140ms var(--fall);
+  }
+  .plate:hover,
+  .plate[aria-expanded='true'] {
+    outline: 2.5px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+  .plate-name {
+    overflow: hidden;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .plate-words {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.8125rem;
+  }
+  /* New words wait for the plate to change with them. */
+  .plate-words > :last-child {
+    animation: appear 1ms var(--fall) backwards;
+  }
+  .plate[data-state='down'] {
+    border-color: var(--color-down);
+    background: var(--color-down);
+    box-shadow:
+      inset 0 0 0 2.5px var(--color-down),
+      inset 0 0 0 3.5px rgb(255 255 255 / 0.4);
+    color: #fff;
+  }
+  .plate[data-state='failed'] {
+    border-color: var(--color-failing-ink);
+    background: var(--color-failing);
+    box-shadow:
+      inset 0 0 0 2.5px var(--color-failing),
+      inset 0 0 0 3.5px rgb(138 58 0 / 0.35);
+    color: var(--color-failing-ink);
+  }
+  .plate[data-state='backlog'] {
+    border-color: var(--color-backlog-ink);
+    background: var(--color-backlog);
+    box-shadow:
+      inset 0 0 0 2.5px var(--color-backlog),
+      inset 0 0 0 3.5px rgb(102 80 0 / 0.35);
+    color: var(--color-backlog-ink);
+  }
+  .plate[data-state='idle'],
+  .plate[data-state='waiting'],
+  .plate[data-state='aside'] {
+    border-style: dashed;
+    border-color: var(--color-soft);
+    background: var(--color-board);
+    box-shadow: none;
+    color: var(--color-soft);
+  }
+
+  /* Five places for waiting messages, along the bottom of a queue. */
+  .plate[data-type='queue'] {
+    padding-bottom: 0.625rem;
+  }
+  .plate-slots {
+    position: absolute;
+    inset: auto 0.5rem 0.4375rem;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 3px;
+  }
+  .plate-slots i {
+    height: 5px;
+    border: 1px solid currentColor;
+    opacity: 0.45;
+  }
+  .plate[data-state='backlog'] .plate-slots i {
+    background: currentColor;
+    opacity: 1;
+    animation: fill-slot 160ms calc(var(--fall) + var(--place) * 140ms) backwards;
+  }
+
+  /* A phone has room for three plates side by side, so they lose some padding. */
+  .board[data-direction='down'] .plate {
+    padding-inline: 0.5rem;
+  }
+  .board[data-direction='down'] .plate-name {
+    font-size: 0.875rem;
+    letter-spacing: -0.01em;
+  }
+  .board[data-direction='down'] .plate-words {
+    gap: 0.25rem;
+  }
+
+  .hit-line-body {
+    fill: none;
+    stroke: var(--color-ink);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+  .hit-line :is(path, circle, rect) {
+    transition:
+      stroke 140ms var(--fall),
+      fill 140ms var(--fall);
+  }
+  .hit-line-head,
+  .hit-line-contact {
+    fill: var(--color-ink);
+  }
+  .hit-line-number rect {
+    fill: var(--color-ink);
+  }
+  .hit-line-number text {
+    fill: var(--color-plate);
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .hit-line[data-state='aside'] .hit-line-body {
+    stroke: var(--color-wire);
+  }
+  .hit-line[data-state='aside'] .hit-line-head {
+    fill: var(--color-wire);
+  }
+  .hit-line[data-state='waiting'] .hit-line-body,
+  .hit-line[data-state='skipped'] .hit-line-body {
+    stroke: var(--color-soft);
+    stroke-dasharray: 1 8;
+  }
+  .hit-line[data-state='waiting'] :is(.hit-line-head, rect),
+  .hit-line[data-state='skipped'] :is(.hit-line-head, rect) {
+    fill: var(--color-soft);
+  }
+  /* A little wider, to cover the healthy lines it shares its first stretch with. */
+  .hit-line[data-state='broken'] .hit-line-body {
+    stroke: var(--color-down);
+    stroke-width: 4;
+  }
+  .hit-line[data-state='broken'] :is(.hit-line-contact, rect) {
+    fill: var(--color-down);
+  }
+  .hit-line[data-state='error'] .hit-line-body {
+    stroke: var(--color-failing-wire);
+  }
+  .hit-line[data-state='error'] .hit-line-head {
+    fill: var(--color-failing-wire);
+  }
+  .hit-line[data-state='error'] rect {
+    fill: var(--color-failing-ink);
+  }
+  .hit-line[data-state='stuck'] .hit-line-body {
+    stroke: var(--color-backlog-ink);
+  }
+  .hit-line[data-state='stuck'] :is(.hit-line-head, rect) {
+    fill: var(--color-backlog-ink);
+  }
+
+  .pulse {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 18px;
+    height: 18px;
+    border: 3px solid var(--color-plate);
+    border-radius: 50%;
+    background: var(--color-ink);
+    box-shadow: 0 0 0 2px var(--color-ink);
+    offset-rotate: 0deg;
+  }
+  .pulse[data-kind='break'] {
+    background: var(--color-down);
+    box-shadow: 0 0 0 2px var(--color-down);
+  }
+  .pulse[data-kind='error'] {
+    background: var(--color-failing-wire);
+    box-shadow: 0 0 0 2px var(--color-failing-ink);
+  }
+
+  /* ---- panels over the page ------------------------------------------------------------------------------ */
+
+  .detail {
+    position: fixed;
+    z-index: 10;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    max-height: 80dvh;
+    padding: 1.125rem 1rem 1.25rem;
+    border-top: 1.5px solid var(--color-ink);
+    background: var(--color-plate);
+    overflow-y: auto;
+    outline: none;
+  }
+  @media (width >= 60rem) {
+    .detail {
+      position: absolute;
+      top: 1.25rem;
+      right: 1.25rem;
+      bottom: auto;
+      left: auto;
+      width: 24rem;
+      max-height: calc(100% - 2.5rem);
+      border: 1.5px solid var(--color-ink);
+      border-radius: 3px;
+    }
+    .board[data-panel='left'] .detail {
+      right: auto;
+      left: 1.25rem;
+    }
+  }
+
+  .sheet {
+    width: 100%;
+    max-width: 40rem;
+    max-height: 92dvh;
+    margin: auto auto 0;
+    border-top: 1.5px solid var(--color-ink);
+    background: var(--color-panel);
+    color: var(--color-ink);
+  }
+  .sheet::backdrop {
+    background: rgb(19 38 30 / 0.5);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fill-slot {
+  from {
+    background: transparent;
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+}
