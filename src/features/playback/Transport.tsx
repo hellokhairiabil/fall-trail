@@ -27,11 +27,16 @@ type Props = {
 export function Transport({ options, selected, onSelect, showWords, running, onPlay, onStop, caption, children }: Props) {
   const chosen = options.find((option) => option.flow.id === selected)
   const playable = chosen !== undefined && chosen.status !== 'incomplete'
+  const hint = (() => {
+    if (!chosen) return 'Add a flow to the list to play it here.'
+    if (!playable) return 'This flow has rows to fix before it can play.'
+    return 'Pick a flow and play it to follow its hits one by one.'
+  })()
 
   return (
     <section aria-label="Replay a flow" className="border-t border-rule bg-panel px-4 py-3 desk:px-8 desk:py-4">
       <p aria-live="polite" className="min-h-10 text-sm leading-5 desk:min-h-5">
-        {caption || (playable ? 'Pick a flow and play it to follow its hits one by one.' : 'This flow has rows to fix before it can play.')}
+        {caption || hint}
       </p>
       <div className="mt-2 flex flex-col gap-3 desk:mt-3 desk:flex-row desk:items-center">
         <fieldset className="-mx-4 flex min-w-0 gap-2 overflow-x-auto px-4 pb-1 desk:mx-0 desk:flex-wrap desk:px-0 desk:pb-0">
