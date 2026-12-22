@@ -134,7 +134,7 @@ export function Board(props: Props) {
   return (
     <section
       aria-label="Map"
-      className="board relative min-h-0 desk:flex-1"
+      className="board relative min-h-0 desk:min-h-64 desk:flex-1"
       data-direction={shape.direction}
       data-panel={panelSide}
     >

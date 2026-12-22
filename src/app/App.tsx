@@ -124,7 +124,7 @@ export function App() {
         </aside>
       )}
 
-      <main className="flex min-w-0 flex-col desk:min-h-0">
+      <main className="flex min-w-0 flex-col desk:min-h-0 desk:overflow-y-auto">
         <ReadOut
           outcome={readOut(project, target, outcome)}
           invitation="Take one service down and see which flows fall with it, and which keep running."
