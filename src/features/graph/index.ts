@@ -1,0 +1,6 @@
+export { Board } from './Board'
+export { linkId, linksOf } from './links'
+export { cascade, lineLooks } from './looks'
+export type { PlateLook } from './looks'
+export type { Pulse } from './PulseDot'
+export { TYPE_WORD, TypeMark } from './TypeMark'
