@@ -144,6 +144,15 @@ test('a replay follows the hits, stops at the break, and can run again', async (
   await expect(page.locator('.pulse')).toBeHidden()
 })
 
+test('a replay left halfway does not carry on by itself', async ({ page }) => {
+  const { flow, replay } = app(page)
+  await replay.getByRole('button', { name: 'Play' }).click()
+  await flow('View orders').check({ force: true })
+  await flow('Checkout').check({ force: true })
+  await expect(replay.getByRole('button', { name: 'Play' })).toBeVisible()
+  await expect(page.locator('.pulse')).toHaveCount(0)
+})
+
 test.describe('when the system asks for less motion', () => {
   test.use({ reducedMotion: 'reduce' })
 

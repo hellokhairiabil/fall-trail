@@ -34,8 +34,9 @@ export function useReplay(impact: FlowImpact | undefined, still: boolean): Repla
     at: null,
     ended: false,
   })
-  const current = state.of === impact ? state : { of: impact, at: null, ended: false }
-  const { at, ended } = current
+  // Cleared for good, so a replay that was left halfway does not carry on when its flow is picked again.
+  if (state.of !== impact) setState({ of: impact, at: null, ended: false })
+  const { at, ended } = state.of === impact ? state : { at: null, ended: false }
   const trace = impact?.trace ?? []
 
   const land = useCallback(() => {
