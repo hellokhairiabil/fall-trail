@@ -68,10 +68,10 @@ export function ServiceDetail({ project, service, status, target, onTarget, onCl
                   <button
                     type="button"
                     className="button-quiet shrink-0"
-                    aria-label={down ? `Bring ${endpoint} back` : `Take ${endpoint} down`}
                     onClick={() => onTarget(down ? null : { serviceId: service.id, endpoint })}
                   >
                     {down ? 'Bring back' : 'Take down'}
+                    <span className="sr-only"> {endpoint}</span>
                   </button>
                 </div>
                 {address && <p className="mt-1 wrap-anywhere">{address}</p>}

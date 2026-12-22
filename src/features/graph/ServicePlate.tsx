@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react'
 import type { Service } from '../project'
 import type { Shape } from './layout'
 import type { PlateLook } from './looks'
-import { TYPE_WORD, TypeMark } from './TypeMark'
+import { TypeMark } from './TypeMark'
 
 export type PlateNode = Node<
   {
@@ -22,6 +22,7 @@ export type PlateNode = Node<
 export function ServicePlate({ data }: NodeProps<PlateNode>) {
   const { service, look, direction, order, inspected, onInspect } = data
   const down = direction === 'down'
+  const short = down && look.short !== undefined && look.short !== look.words
   return (
     <>
       <Handle type="target" position={down ? Position.Top : Position.Left} isConnectable={false} />
@@ -32,14 +33,14 @@ export function ServicePlate({ data }: NodeProps<PlateNode>) {
         data-type={service.type}
         style={{ '--order': order } as CSSProperties}
         aria-expanded={inspected}
-        aria-label={`${service.name.trim() || 'Unnamed service'}, ${TYPE_WORD[service.type]}${look.state === 'calm' ? '' : `, ${look.words}`}`}
         onClick={() => onInspect(service.id)}
       >
         <span className="plate-name">{service.name.trim() || 'Unnamed'}</span>
         <span className="plate-words">
-          <TypeMark type={service.type} />
+          <TypeMark type={service.type} named={look.state !== 'calm'} />
           <span key={look.words} className="truncate">
-            {down ? (look.short ?? look.words) : look.words}
+            {short && <span aria-hidden="true">{look.short}</span>}
+            <span className={short ? 'sr-only' : undefined}>{look.words}</span>
           </span>
         </span>
         {service.type === 'queue' && (

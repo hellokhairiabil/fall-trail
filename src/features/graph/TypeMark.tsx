@@ -9,9 +9,17 @@ const MARK: Record<ServiceType, string> = {
   queue: 'M2 2.5v11M6 2.5v11M10 2.5v11M14 2.5v11',
 }
 
-export function TypeMark({ type }: { type: ServiceType }) {
+/** `named` reads the type out loud, for where it is not written next to the mark. */
+export function TypeMark({ type, named }: { type: ServiceType; named: boolean }) {
   return (
-    <svg viewBox="0 0 16 16" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+    <svg
+      viewBox="0 0 16 16"
+      className="size-4 shrink-0"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      {...(named ? { role: 'img', 'aria-label': TYPE_WORD[type] } : { 'aria-hidden': true })}
+    >
       <path d={MARK[type]} />
     </svg>
   )
