@@ -237,6 +237,10 @@
   .board .react-flow__node {
     cursor: default;
   }
+  /* React Flow keeps touches for itself. On a phone the map fills the screen, and a finger on it has to scroll the page. */
+  .board[data-direction='down'] .react-flow__pane {
+    touch-action: auto;
+  }
 
   .plate,
   .hit-line {

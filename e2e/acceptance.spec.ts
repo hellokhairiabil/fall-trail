@@ -176,6 +176,22 @@ test('nothing needs zooming or scrolling sideways', async ({ page }) => {
   expect(sizes.plateText).toBeGreaterThanOrEqual(12)
 })
 
+test('a finger on the map scrolls the page', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Only a phone has to scroll past the map.')
+  await page.setViewportSize({ width: 390, height: 600 })
+  const box = (await app(page).plate('order-api').boundingBox())!
+  const session = await page.context().newCDPSession(page)
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', by = 0) =>
+    session.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: type === 'touchEnd' ? [] : [{ x: box.x + 20, y: box.y + 20 - by }],
+    })
+  await touch('touchStart')
+  for (let by = 20; by <= 200; by += 20) await touch('touchMove', by)
+  await touch('touchEnd')
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100)
+})
+
 test('has no accessibility problems a machine can find', async ({ page }) => {
   const { inTheList, outcome, plate } = app(page)
   const problems = async () => {
