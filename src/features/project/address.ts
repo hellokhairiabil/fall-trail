@@ -1,10 +1,10 @@
-/** `POST /orders` on `https://order.example` reads as `POST https://order.example/orders`. */
+/**
+ * Where an endpoint lives: `POST /orders` on `https://order.example` is at `https://order.example/orders`.
+ * An endpoint without a path, like `publish`, lives at the address of the service itself.
+ */
 export function fullAddress(address: string, endpoint: string): string {
   const base = address.trim().replace(/\/+$/, '')
-  const call = endpoint.trim()
-  const [, method, path] = /^([A-Za-z]+)\s+(\/.*)$/.exec(call) ?? []
-  if (method && path) return `${method.toUpperCase()} ${base}${path}`
-  if (call.startsWith('/')) return `${base}${call}`
-  // publish, consume and anything else that is not a path: say what and where.
-  return [call, base].filter(Boolean).join(' ')
+  if (!base) return ''
+  const [, path = ''] = /^(?:[A-Za-z]+\s+)?(\/.*)$/.exec(endpoint.trim()) ?? []
+  return base + path
 }
