@@ -112,14 +112,12 @@ export function Board(props: Props) {
   )
 
   // The whole map fits the board, unless names would get too small to read. Then the board scrolls.
-  const around = { across: padding.left + padding.right, down: padding.top + padding.bottom }
-  const boxAt = (scale: number) => ({
-    minWidth: layout.width * scale + around.across,
-    minHeight: layout.height * scale + around.down,
-  })
+  const across = padding.left + padding.right
+  const widest = Math.min(1, (size.width - across) / (layout.width || 1))
+  const scale = grows ? Math.max(SMALLEST, widest) : SMALLEST
+  const height = layout.height * scale + padding.top + padding.bottom
   // On a phone nothing else limits the height, so the board is as tall as the map and the page scrolls.
-  const widest = Math.min(1, (size.width - around.across) / (layout.width || 1))
-  const box = boxAt(grows ? Math.max(SMALLEST, widest) : SMALLEST)
+  const box = { minWidth: layout.width * scale + across, ...(grows ? { height } : { minHeight: height }) }
   const pulseLine = pulse ? layout.lines[pulse.linkId] : undefined
   // Details open on the other side of the map from the service they are about.
   const inspectedNode = inspected ? layout.nodes[inspected] : undefined
@@ -133,7 +131,7 @@ export function Board(props: Props) {
       data-panel={panelSide}
     >
       <div ref={frame} className="overflow-x-auto overflow-y-hidden desk:absolute desk:inset-0 desk:overflow-y-auto">
-        <div style={box} className="flex h-full w-full">
+        <div style={box} className="h-full w-full">
           {size.width > 0 && services.length > 0 && (
             <ReactFlowProvider key={shape.direction}>
               <ReactFlow
