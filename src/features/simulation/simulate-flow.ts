@@ -76,7 +76,7 @@ export function simulateFlow(flow: Flow, services: Service[], target: Target | n
     const caller = status[hit.from]
     // A queue with a backlog still delivers to its other readers.
     if (caller !== 'ok' && caller !== 'backlog') return
-    const isDown = target?.serviceId === hit.to && (target.endpoint === undefined || target.endpoint === hit.endpoint)
+    const isDown = target?.serviceId === hit.to && (target.endpoint === undefined || target.endpoint === hit.endpoint.trim())
     if (isDown) {
       worsen(hit.to, 'down')
       trace.push({ kind: 'break', hit: n })

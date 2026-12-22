@@ -16,15 +16,12 @@ export function endpointsOf(project: Project, serviceId: string): Endpoint[] {
   for (const flow of project.flows) {
     const check = checkFlow(flow, project.services)
     for (const hit of flow.hits) {
-      if (hit.to !== serviceId || check.hits[hit.id] || !hit.endpoint.trim()) continue
-      const entry = found.get(hit.endpoint) ?? {
-        endpoint: hit.endpoint,
-        address: fullAddress(service.address, hit.endpoint),
-        flows: [],
-      }
+      const endpoint = hit.endpoint.trim()
+      if (hit.to !== serviceId || check.hits[hit.id] || !endpoint) continue
+      const entry = found.get(endpoint) ?? { endpoint, address: fullAddress(service.address, endpoint), flows: [] }
       const name = flow.name.trim() || 'Unnamed flow'
       if (!entry.flows.includes(name)) entry.flows.push(name)
-      found.set(hit.endpoint, entry)
+      found.set(endpoint, entry)
     }
   }
   return [...found.values()]

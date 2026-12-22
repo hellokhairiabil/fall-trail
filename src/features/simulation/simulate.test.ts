@@ -122,6 +122,13 @@ describe('cases that are easy to get wrong', () => {
     expect(impact.services).toEqual({ web: 'failed', a: 'down', b: 'failed' })
   })
 
+  it('knows an endpoint by its text, not by the spaces a phone keyboard adds', () => {
+    const [checkout] = shop.flows
+    const hits = checkout!.hits.map((hit) => ({ ...hit, endpoint: `${hit.endpoint} ` }))
+    const target = { serviceId: 'payment', endpoint: 'POST /charge' }
+    expect(simulateFlow({ ...checkout!, hits }, shop.services, target)).toMatchObject({ status: 'broken', atHit: 3 })
+  })
+
   it('ignores an endpoint that this flow never calls', () => {
     expect(run(project('a>b GET'), { serviceId: 'a', endpoint: 'POST' }).status).toBe('ok')
     expect(run(project('web>a GET'), { serviceId: 'a', endpoint: 'POST' }).status).toBe('ok')

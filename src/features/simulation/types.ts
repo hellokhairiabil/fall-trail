@@ -1,4 +1,4 @@
-/** What is taken down: a whole service, or one endpoint of it. */
+/** What is taken down: a whole service, or one endpoint of it, written without spaces around it. */
 export type Target = {
   serviceId: string
   endpoint?: string
