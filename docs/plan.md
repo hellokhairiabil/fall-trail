@@ -38,3 +38,10 @@ The code is organised by feature. Each feature is one folder with its own code, 
 ## Not in this version
 
 Databases, load and latency numbers, retries and fallbacks, more than one failure at a time, frontends calling frontends, reading services from code, sharing links, dark mode.
+
+## Known gaps
+
+- Hit numbers can cover each other when two services call each other several times in one flow.
+- On a very dense map, lines from different services can share a stretch.
+- Removing a row leaves keyboard focus nowhere, and the list comes before the main button in tab order.
+- Browser tests run in Chromium only. Safari and Firefox have not been checked.

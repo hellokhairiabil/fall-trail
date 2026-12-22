@@ -39,7 +39,7 @@ Each flow runs on its own, hit by hit. A hit on something that is down breaks th
 | A backend behind a queue | Messages pile up and the flow is delayed | The sender and everyone before it |
 | A queue | The sender fails and the readers sit idle | Flows that do not use it |
 | One endpoint | The same as a backend, but only in flows that call it | The other endpoints |
-| A frontend | Its flows cannot start | Backends and queues, though they sit idle |
+| The service a flow starts from | That flow cannot start | The rest is healthy, but sits idle |
 
 ### What it leaves out
 
@@ -55,7 +55,7 @@ Three decisions shaped it:
 - **The replay computes nothing.** The simulation returns the steps it took, and the replay plays those back. What you see moving is what was worked out.
 - **Nothing is lit while nothing is wrong.** The look comes from control room panels, where a healthy board stays quiet. Colour only means state, and every state also has a word.
 
-The code is split by feature. Each feature is a folder with its code, its tests and an `index.ts` that is its only public door. Features never import files from inside another feature.
+The code is split by feature. Each feature is a folder with its code and an `index.ts` that is its only public door. Features never import files from inside another feature.
 
 ```
 src/features/
