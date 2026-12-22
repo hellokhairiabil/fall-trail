@@ -5,7 +5,7 @@ import { captionOf, endingOf, progressAfter, Transport, useReplay, type FlowOpti
 import { exampleProject, exampleTargetId, type Project } from '../features/project'
 import { ServiceDetail } from '../features/service-detail'
 import { ServiceList } from '../features/service-list'
-import { simulate, type Target } from '../features/simulation'
+import { simulate, targetAfterEdit, type Target } from '../features/simulation'
 import { flowWords, nameOfTarget, readOut, ReadOut, SERVICE_WORD, serviceWords } from '../features/summary'
 import { Sheet } from './Sheet'
 import { useMedia } from './use-media'
@@ -84,7 +84,7 @@ export function App() {
 
   const edit = (next: Project) => {
     setProject(next)
-    if (target && !next.services.some((s) => s.id === target.serviceId)) setTarget(null)
+    setTarget(targetAfterEdit(next, target))
   }
 
   const inspect = useCallback((id: string | null) => setInspectedId((current) => (current === id ? null : id)), [])
