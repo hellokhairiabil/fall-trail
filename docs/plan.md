@@ -22,6 +22,7 @@ The code is organised by feature. Each feature is one folder with its own code, 
 4. summary says the outcome in words.
 5. service-list is where services and hits are typed, and where a service is switched off.
 6. playback replays the steps from the simulation. It computes nothing itself, so it cannot disagree with the summary.
+7. service-detail shows one service with its address and endpoints, and takes the service or one endpoint down.
 
 ## Done when
 
