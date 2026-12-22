@@ -192,6 +192,20 @@ test('a finger on the map scrolls the page', async ({ page, isMobile }) => {
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100)
 })
 
+test('the map cannot be dragged off the board', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'On a phone the page scrolls instead.')
+  const { map, plate } = app(page)
+  const board = (await map.boundingBox())!
+  const before = (await plate('shop-web').boundingBox())!
+  await page.mouse.move(board.x + 300, board.y + 40)
+  await page.mouse.down()
+  await page.mouse.move(board.x + 900, board.y + 400, { steps: 5 })
+  await page.mouse.up()
+  const after = (await plate('shop-web').boundingBox())!
+  expect(Math.abs(after.x - before.x)).toBeLessThan(2)
+  expect(Math.abs(after.y - before.y)).toBeLessThan(2)
+})
+
 test('has no accessibility problems a machine can find', async ({ page }) => {
   const { inTheList, outcome, plate } = app(page)
   const problems = async () => {

@@ -1,4 +1,4 @@
-import { ReactFlow, ReactFlowProvider, useReactFlow, ViewportPortal } from '@xyflow/react'
+import { ReactFlow, ReactFlowProvider, useReactFlow, ViewportPortal, type CoordinateExtent } from '@xyflow/react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Service } from '../project'
 import { HitLine, type HitEdge } from './HitLine'
@@ -15,13 +15,13 @@ const edgeTypes = { hit: HitLine }
 /** Below this width hits run down instead of to the right. */
 const ROOM_TO_RUN_RIGHT = 820
 /** Smaller than this and names stop being readable, so the board scrolls sideways instead. */
-const SMALLEST = 0.75
+const SMALLEST = 0.8
 /** Below the map is some extra room for the React Flow credit. */
 const PADDING = {
   narrow: { top: 12, right: 12, bottom: 26, left: 12 },
   wide: { top: 28, right: 28, bottom: 28, left: 28 },
 }
-const FIT = { minZoom: 0.2, maxZoom: 1.3 }
+const FIT = { minZoom: SMALLEST, maxZoom: 1.3 }
 
 type Props = {
   services: Service[]
@@ -118,6 +118,14 @@ export function Board(props: Props) {
   const height = layout.height * scale + padding.top + padding.bottom
   // On a phone nothing else limits the height, so the board is as tall as the map and the page scrolls.
   const box = { minWidth: layout.width * scale + across, ...(grows ? { height } : { minHeight: height }) }
+  // Dragging stops at the edge of the map, so it cannot get lost.
+  const reach = useMemo<CoordinateExtent>(
+    () => [
+      [-padding.left, -padding.top],
+      [layout.width + padding.right, layout.height + padding.bottom],
+    ],
+    [layout, padding],
+  )
   const pulseLine = pulse ? layout.lines[pulse.linkId] : undefined
   // Details open on the other side of the map from the service they are about.
   const inspectedNode = inspected ? layout.nodes[inspected] : undefined
@@ -143,6 +151,7 @@ export function Board(props: Props) {
                 fitViewOptions={{ ...FIT, padding }}
                 minZoom={FIT.minZoom}
                 maxZoom={1.6}
+                translateExtent={reach}
                 onPaneClick={() => onInspect(null)}
                 forceColorMode="light"
                 nodesDraggable={false}
