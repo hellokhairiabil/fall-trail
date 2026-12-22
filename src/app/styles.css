@@ -22,7 +22,7 @@
   --color-ink: #13261e;
   --color-soft: #42594e;
   --color-rule: #a9bfb3;
-  --color-wire: #8fa79b;
+  --color-wire: #5f7b6e;
 
   --color-down: #b3261e;
   --color-failing: #ffdcbd;
@@ -119,7 +119,7 @@
     height: 2.25rem;
     padding: 0 0.5rem;
     border: 1.5px solid transparent;
-    border-bottom-color: var(--color-rule);
+    border-bottom-color: var(--color-wire);
     border-radius: 3px 3px 0 0;
     text-overflow: ellipsis;
   }
@@ -188,7 +188,7 @@
     flex-direction: column;
     justify-content: center;
     padding: 0.25rem 0.625rem;
-    border: 1.5px solid var(--color-rule);
+    border: 1.5px solid var(--color-wire);
     border-radius: 3px;
     line-height: 1.25;
     white-space: nowrap;
@@ -226,6 +226,9 @@
   }
   .board .react-flow {
     --xy-attribution-background-color: transparent;
+  }
+  .board .react-flow__attribution a {
+    color: var(--color-soft);
   }
   .board .react-flow__handle {
     opacity: 0;
@@ -383,6 +386,7 @@
   }
   .hit-line[data-state='aside'] .hit-line-body {
     stroke: var(--color-wire);
+    stroke-width: 2;
   }
   .hit-line[data-state='aside'] .hit-line-head {
     fill: var(--color-wire);
