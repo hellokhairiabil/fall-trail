@@ -1,6 +1,5 @@
 export { fullAddress } from './address'
 export { canSimulate, checkFlow, checkServices } from './check'
-export type { FlowCheck } from './check'
 export {
   addFlow,
   addHit,

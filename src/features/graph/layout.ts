@@ -36,7 +36,7 @@ export type Layout = {
 
 /**
  * dagre decides ranks and order. The lines are routed here: one turn per gap, with a lane for every source, so lines
- * from different services never run on top of each other.
+ * from different services stay apart. Only a very dense map can still make two of them share a stretch.
  *
  * `main` is the axis hits run along and `cross` the other one, so both directions share one routine.
  */
@@ -89,7 +89,8 @@ export function layOut(ids: string[], links: Link[], shape: Shape): Layout {
     ]
     for (const side of [near, far]) {
       side.sort((a, b) => a.from - b.from)
-      const offsets = spread(side.length, down ? 18 : 16, size.cross - 24)
+      // A little more than a hit number is wide, so two of them side by side stay readable.
+      const offsets = spread(side.length, 22, size.cross - 20)
       side.forEach((end, i) => spot.set(end.key, at + offsets[i]!))
     }
   }
@@ -161,14 +162,30 @@ export function layOut(ids: string[], links: Link[], shape: Shape): Layout {
     }
   })
 
-  const { width = 0, height = 0 } = ids.length > 0 ? graph.graph() : {}
-  const nodes = Object.fromEntries(
-    ids.map((id) => {
-      const { x, y } = graph.node(id) as Point
-      return [id, { x: x - shape.nodeWidth / 2, y: y - shape.nodeHeight / 2 }]
-    }),
-  )
-  return { width, height, nodes, lines }
+  const nodes: Record<string, Point> = {}
+  for (const id of ids) {
+    const { x, y } = graph.node(id) as Point
+    nodes[id] = { x: x - shape.nodeWidth / 2, y: y - shape.nodeHeight / 2 }
+  }
+  return fromOrigin(nodes, lines, shape)
+}
+
+/** Measures services and lines together, since a line can run around the outside, and moves the lot to start at 0. */
+function fromOrigin(nodes: Layout['nodes'], lines: Layout['lines'], shape: Shape): Layout {
+  const corners = Object.values(nodes).flatMap((p) => [p, { x: p.x + shape.nodeWidth, y: p.y + shape.nodeHeight }])
+  const all = [...corners, ...Object.values(lines).flatMap((line) => line.points)]
+  if (all.length === 0) return { width: 0, height: 0, nodes, lines }
+  const left = Math.min(...all.map((p) => p.x))
+  const top = Math.min(...all.map((p) => p.y))
+  const move = (p: Point) => ({ x: p.x - left, y: p.y - top })
+  return {
+    width: Math.max(...all.map((p) => p.x)) - left,
+    height: Math.max(...all.map((p) => p.y)) - top,
+    nodes: Object.fromEntries(Object.entries(nodes).map(([id, p]) => [id, move(p)])),
+    lines: Object.fromEntries(
+      Object.entries(lines).map(([id, line]) => [id, { points: line.points.map(move), badge: move(line.badge) }]),
+    ),
+  }
 }
 
 /** Drops points that sit on the previous one or in the middle of a straight stretch. */

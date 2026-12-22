@@ -81,6 +81,22 @@ describe.each([
     expect(shared.length).toBeLessThan(6)
   })
 
+  it('counts lines that run around the outside when it measures the map', () => {
+    const links = ['a>b', 'b>c', 'c>d', 'a>d', 'd>a', 'c>a', 'd>b'].map(link)
+    const { width, height, lines } = layOut(idsOf(links), links, shape)
+    const points = Object.values(lines).flatMap((l) => l.points)
+    expect(Math.min(...points.map((p) => Math.min(p.x, p.y)))).toBeGreaterThanOrEqual(0)
+    expect(Math.max(...points.map((p) => p.x))).toBeLessThanOrEqual(width)
+    expect(Math.max(...points.map((p) => p.y))).toBeLessThanOrEqual(height)
+  })
+
+  it('keeps the numbers of a call and its answer apart', () => {
+    const links = ['a>b', 'b>a'].map(link)
+    const { lines } = layOut(['a', 'b'], links, shape)
+    const [there, back] = [lines['a>b']!.badge, lines['b>a']!.badge]
+    expect(Math.hypot(there.x - back.x, there.y - back.y)).toBeGreaterThanOrEqual(20)
+  })
+
   it('passes a rank in a straight line when there is room', () => {
     const links = linksOf(exampleProject)
     const { points } = layOut(exampleProject.services.map((s) => s.id), links, shape).lines['web>stock']!
