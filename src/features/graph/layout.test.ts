@@ -81,6 +81,13 @@ describe.each([
     expect(shared.length).toBeLessThan(6)
   })
 
+  it('passes a rank in a straight line when there is room', () => {
+    const links = linksOf(exampleProject)
+    const { points } = layOut(exampleProject.services.map((s) => s.id), links, shape).lines['web>stock']!
+    // Out of shop-web, one turn into its lane, one turn out of it, into stock-api.
+    expect(points).toHaveLength(4)
+  })
+
   it('places a service that nothing calls, and copes with none at all', () => {
     expect(layOut(['alone'], [], shape).nodes['alone']).toEqual({ x: 0, y: 0 })
     expect(layOut([], [], shape)).toEqual({ width: 0, height: 0, nodes: {}, lines: {} })

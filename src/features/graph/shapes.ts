@@ -16,8 +16,8 @@ export const NARROW: Shape = {
   direction: 'down',
   nodeWidth: 114,
   nodeHeight: 60,
-  rankGap: 74,
+  rankGap: 80,
   siblingGap: 8,
-  approach: 46,
+  approach: 52,
   breakRoom: 24,
 }

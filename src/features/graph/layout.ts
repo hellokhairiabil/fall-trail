@@ -94,6 +94,25 @@ export function layOut(ids: string[], links: Link[], shape: Shape): Layout {
     }
   }
 
+  // A line that passes a rank close to where it goes next, or where it came from, stays straight if nothing is in the way.
+  const isFree = (rank: number, cross: number, route: (typeof routes)[number]) =>
+    ids.every((id) => rankOf(id) !== rank || Math.abs(center.get(id)!.cross - cross) > size.cross / 2 + 8) &&
+    routes.every((other) => {
+      const passes = other.via[(rank - other.from) * other.step - 1]
+      return other === route || passes === undefined || Math.abs(passes - cross) > 8
+    })
+  for (const route of routes) {
+    const { via, link } = route
+    const start = spot.get(`${link.from} ${route.step === 1 ? 'out' : 'back'}`)!
+    const end = spot.get(`${link.id} end`)!
+    const straighten = (i: number, neighbour: number) => {
+      const near = Math.abs(via[i]! - neighbour) < 24
+      if (near && isFree(route.from + route.step * (i + 1), neighbour, route)) via[i] = neighbour
+    }
+    for (let i = via.length - 1; i >= 0; i--) straighten(i, via[i + 1] ?? end)
+    for (let i = 0; i < via.length; i++) if (via[i] !== (via[i + 1] ?? end)) straighten(i, via[i - 1] ?? start)
+  }
+
   // Every line that turns in a gap turns in a lane. Lines from the same spot share theirs.
   const lanes = ranks.map(() => ({ forth: new Map<string, Lane>(), back: new Map<string, Lane>() }))
   const legs = routes.map((route) => {
